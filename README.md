@@ -7,7 +7,7 @@ Una reserva solo se puede cancelar si faltan más de dos horas.
 
 ```mermaid
 flowchart TD
-    P[Presentación: ReservasScreen y ReservasViewModel] --> D[Dominio: Reserva, CancelarReserva, ReservasRepository]
+    P[Presentación: ReservasScreen y ReservasViewModel] --> D[Dominio: Reserva, CrearReserva, CancelarReserva, ReservasRepository]
     R[Datos: ReservasRepositoryEnMemoria] --> D
     R --> L[(Almacenamiento local: lista en memoria)]
     R -. propuesto .-> S[Servicio remoto: API REST]

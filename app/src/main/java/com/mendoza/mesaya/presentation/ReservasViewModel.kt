@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.mendoza.mesaya.domain.CancelarReserva
 import com.mendoza.mesaya.domain.Reserva
 import com.mendoza.mesaya.domain.ReservasRepository
+import com.mendoza.mesaya.domain.CrearReserva
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,18 +18,15 @@ data class ReservasUiState(
 class ReservasViewModel(private val repository: ReservasRepository) : ViewModel() {
 
     private val cancelarReserva = CancelarReserva(repository)
+    private val crearReserva = CrearReserva(repository)
 
     private val _estado = MutableStateFlow(ReservasUiState(repository.listar()))
     val estado: StateFlow<ReservasUiState> = _estado.asStateFlow()
 
     fun crear(restaurante: String, fecha: LocalDateTime, personas: Int) {
-        if (restaurante.isBlank() || personas <= 0) {
-            _estado.value = _estado.value.copy(mensaje = "Datos no válidos")
-            return
-        }
-        val id = (repository.listar().maxOfOrNull { it.id } ?: 0) + 1
-        repository.crear(Reserva(id, restaurante, fecha, personas))
-        _estado.value = ReservasUiState(repository.listar(), "Reserva creada")
+        val creada = crearReserva(restaurante, fecha, personas)
+        val mensaje = if (creada) "Reserva creada" else "Datos no válidos"
+        _estado.value = ReservasUiState(repository.listar(), mensaje)
     }
 
     fun cancelar(id: Int) {

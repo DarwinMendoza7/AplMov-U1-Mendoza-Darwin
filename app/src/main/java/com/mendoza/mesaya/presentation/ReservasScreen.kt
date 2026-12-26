@@ -30,7 +30,7 @@ fun ReservasScreen(viewModel: ReservasViewModel, modifier: Modifier = Modifier) 
             OutlinedTextField(personas, { personas = it }, label = { Text("Personas") })
             OutlinedTextField(horas, { horas = it }, label = { Text("¿Dentro de cuántas horas?") })
             Button(onClick = {
-                val h = horas.toLongOrNull()?.takeIf { it in 1..720 } ?: return@Button
+                val h = (horas.toLongOrNull() ?: 0).coerceIn(0, 721)
                 viewModel.crear(restaurante, LocalDateTime.now().plusHours(h), personas.toIntOrNull() ?: 0)
             }) { Text("Crear reserva") }
             Text(estado.mensaje)
