@@ -1,47 +1,58 @@
 package com.mendoza.mesaya
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.mendoza.mesaya.data.ReservasRepositoryEnMemoria
+import com.mendoza.mesaya.domain.Reserva
+import com.mendoza.mesaya.presentation.ReservasScreen
+import com.mendoza.mesaya.presentation.ReservasViewModel
 import com.mendoza.mesaya.ui.theme.MesaYaTheme
+import java.time.LocalDateTime
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d("MesaYa", "onCreate")
         enableEdgeToEdge()
         setContent {
             MesaYaTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                val vm: ReservasViewModel = viewModel(factory = viewModelFactory {
+                    initializer {
+                        val ahora = LocalDateTime.now()
+                        ReservasViewModel(
+                            ReservasRepositoryEnMemoria(
+                                listOf(
+                                    Reserva(1, "La Casona", ahora.plusDays(1), 4),
+                                    Reserva(2, "El Mercado", ahora.plusHours(1), 2)
+                                )
+                            )
+                        )
+                    }
+                })
+                Scaffold { margen ->
+                    ReservasScreen(vm, Modifier.padding(margen))
                 }
             }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+    override fun onResume() {
+        super.onResume()
+        Log.d("MesaYa", "onResume")
+    }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MesaYaTheme {
-        Greeting("Android")
+    override fun onPause() {
+        super.onPause()
+        Log.d("MesaYa", "onPause")
     }
 }
